@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Qsv.props" />
+
+  <PropertyGroup>
+    <TargetFramework>$(QsvAndroidTargetFramework)</TargetFramework>
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(DesignTimeBuild)' == 'true'">
+    <!-- The AAR has no Android resources. Keep the editor's binding generator
+         from resolving a resource designer assembly before it exists. -->
+    <AndroidUseDesignerAssembly>false</AndroidUseDesignerAssembly>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Binds the QazSmartVision ALPR SDK AAR (self-contained, models inside) to a C# namespace. -->
+    <AndroidLibrary Include="qsvalpr.aar" Bind="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The iOS bridge is compiled into the app via Ios.targets, never into this Android binding. -->
+    <Compile Remove="IosNative.cs" />
+    <Compile Remove="QsvCameraViewHandler.cs" />
+  </ItemGroup>
+
+  <Target Name="IncludeDesignTimeBindingJars"
+          BeforeTargets="_ExportJarToXml"
+          Condition="'$(DesignTimeBuild)' == 'true'">
+    <ItemGroup>
+      <InputJar Include="$(IntermediateOutputPath)library_project_jars/**/*.jar" Exclude="@(InputJar)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

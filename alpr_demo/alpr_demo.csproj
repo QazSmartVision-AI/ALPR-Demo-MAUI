@@ -1,0 +1,76 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Qsv.props" />
+
+  <PropertyGroup>
+    <!-- Multi-target so IDEs can pick the platform; on macOS both Android and iOS are offered.
+         Pass -p:QsvPlatform=ios|android to narrow the build from the CLI.
+         The ALPR SDK is built for ARM devices (Android AAR, iPhone device XCFramework). -->
+    <TargetFrameworks>$(QsvAndroidTargetFramework)</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('OSX'))">$(QsvAndroidTargetFramework);net10.0-ios</TargetFrameworks>
+    <TargetFrameworks Condition="'$(QsvPlatform)' == 'ios'">net10.0-ios</TargetFrameworks>
+    <TargetFrameworks Condition="'$(QsvPlatform)' == 'android'">$(QsvAndroidTargetFramework)</TargetFrameworks>
+    <RuntimeIdentifiers Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">android-arm64;android-arm</RuntimeIdentifiers>
+    <RuntimeIdentifier Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">ios-arm64</RuntimeIdentifier>
+
+    <OutputType>Exe</OutputType>
+    <RootNamespace>AlprDemo</RootNamespace>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <!-- Display name -->
+    <ApplicationTitle>ALPR Demo</ApplicationTitle>
+
+    <!-- Versions -->
+    <!-- The .NET runtime needs its assemblies and native libraries stored, not compressed, in the APK. -->
+    <AndroidStoreUncompressedFileExtensions>.so;.dll;.blob</AndroidStoreUncompressedFileExtensions>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+
+    <WindowsPackageType>None</WindowsPackageType>
+
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">16.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+
+  <!-- App identifier: the Android application id. The iOS bundle identifier is set below. -->
+  <PropertyGroup>
+    <ApplicationId>ai.qazsmartvision.alpr.demo</ApplicationId>
+  </PropertyGroup>
+  <!-- The iOS licence is for ai.qazsmartvision.alpr.demo.ios (as in the other iOS demos). -->
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+    <ApplicationId>ai.qazsmartvision.alpr.demo.ios</ApplicationId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0A2A5C" BaseSize="128,128" />
+    <MauiImage Include="Resources\Images\*" />
+    <MauiFont Include="Resources\Fonts\*" />
+    <MauiIcon Include="Resources\AppIcon\appicon.png" Color="#0A2A5C" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'" />
+    <AndroidResource Include="Platforms\Android\Resources\**\*.png" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="9.0.9" />
+  </ItemGroup>
+
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <!-- The C# binding of the QazSmartVision ALPR SDK AAR. -->
+    <ProjectReference Include="..\Qsvalpr.Binding\Qsvalpr.Binding.csproj" />
+    <!-- Align Fragment so CameraX doesn't pull mismatched versions (duplicate FragmentManagerKt in D8). -->
+    <PackageReference Include="Xamarin.AndroidX.Fragment" Version="1.9.0" />
+    <PackageReference Include="Xamarin.AndroidX.Fragment.Ktx" Version="1.9.0" />
+    <PackageReference Include="Xamarin.AndroidX.Collection.Ktx" Version="1.6.0.1" />
+    <!-- CameraX for the live camera. -->
+    <PackageReference Include="Xamarin.AndroidX.Camera.Core" Version="$(QsvCameraXVersion)" />
+    <PackageReference Include="Xamarin.AndroidX.Camera.Camera2" Version="$(QsvCameraXVersion)" />
+    <PackageReference Include="Xamarin.AndroidX.Camera.Lifecycle" Version="$(QsvCameraXVersion)" />
+    <PackageReference Include="Xamarin.AndroidX.Camera.View" Version="$(QsvCameraXVersion)" />
+  </ItemGroup>
+
+  <!-- The iOS bridge and the SDK framework (see Qsvalpr.Binding/Ios.targets). -->
+  <Import Project="../Qsvalpr.Binding/Ios.targets" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'" />
+
+</Project>

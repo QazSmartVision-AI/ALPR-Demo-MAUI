@@ -1,0 +1,17 @@
+<Project>
+  <PropertyGroup>
+    <!-- The iOS SDK xcframework and the bridge framework (built from Bridge.swift) for the app. -->
+    <QsvIosSdk>$(MSBuildThisFileDirectory)ALPRSDK.xcframework</QsvIosSdk>
+    <QsvBridgeFramework>$(MSBuildProjectDirectory)/obj/qsvalpr-ios/$(Configuration)/QsvalprMauiBridge.framework</QsvBridgeFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)IosNative.cs" Link="Platforms/iOS/IosNative.cs" />
+    <NativeReference Include="$(QsvIosSdk)" Kind="Framework" />
+    <NativeReference Include="$(QsvBridgeFramework)" Kind="Framework" />
+  </ItemGroup>
+  <Target Name="BuildQsvalprIosBridge" BeforeTargets="_ExpandNativeReferences"
+          Inputs="$(MSBuildThisFileDirectory)Bridge.swift;$(MSBuildThisFileDirectory)build-bridge.sh;$(QsvIosSdk)/ios-arm64/ALPRSDK.framework/ALPRSDK"
+          Outputs="$(QsvBridgeFramework)/QsvalprMauiBridge;$(QsvBridgeFramework)/Info.plist">
+    <Exec Command="bash &quot;$(MSBuildThisFileDirectory)build-bridge.sh&quot; &quot;$(QsvIosSdk)&quot; &quot;$(QsvBridgeFramework)&quot;" IgnoreStandardErrorWarningFormat="true" />
+  </Target>
+</Project>
