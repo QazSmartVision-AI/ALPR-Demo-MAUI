@@ -43,7 +43,7 @@ public sealed class HomePage : ContentPage
                                 Children =
                                 {
                                     new Image { Source = "qsv_brand.png", WidthRequest = 30, HeightRequest = 30 },
-                                    new Label { Text = "QazSmartVision.ai", TextColor = Colors.White, FontSize = 16, FontAttributes = FontAttributes.Bold, VerticalOptions = LayoutOptions.Center },
+                                    new Label { Text = "QazSmartVision.AI", TextColor = Colors.White, FontSize = 16, FontAttributes = FontAttributes.Bold, VerticalOptions = LayoutOptions.Center },
                                 },
                             }.Column(0),
                             settings.Column(1),
